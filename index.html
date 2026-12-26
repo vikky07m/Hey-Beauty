@@ -138,14 +138,26 @@
   }
 
   /* ---------- categories ---------- */
-  .cat-scroll { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
-  @media (max-width: 980px) { .cat-scroll { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 640px) { .cat-scroll { grid-template-columns: repeat(2, 1fr); } }
-  .cat-card { background: var(--panel); border-radius: var(--r-lg); padding: 30px 22px; text-align: center; border: 1px solid var(--line); transition: transform .25s ease, box-shadow .25s ease; }
-  .cat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
-  .cat-ic { width: 46px; height: 46px; margin: 0 auto 16px; color: var(--rose-deep); }
-  .cat-card h3 { font-size: 1.2rem; }
-  .cat-card a.mini { display: inline-block; margin-top: 14px; font-size: 0.78rem; letter-spacing: 0.04em; color: var(--rose-deep); border-bottom: 1px solid var(--rose-deep); padding-bottom: 2px; }
+  .cat-scroll { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+  .cat-card { display: block; overflow: hidden; background: var(--panel); border-radius: var(--r-lg); text-align: center; border: 1px solid var(--line); transition: transform .25s ease, box-shadow .25s ease; }
+  .cat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .cat-card:focus-visible { outline: 2px solid var(--rose-deep); outline-offset: 4px; }
+  .cat-card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .cat-caption { padding: 16px 8px 19px; }
+  .cat-card h3 { font-size: 1.3rem; }
+  .cat-card .mini { display: inline-block; margin-top: 8px; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--rose-deep); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+  @media (min-width: 641px) and (max-width: 980px) {
+    .cat-scroll { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .cat-card { grid-column: span 2; }
+    .cat-card:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+  }
+  @media (max-width: 640px) {
+    .cat-scroll { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .cat-card { border-radius: 18px; }
+    .cat-card:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+    .cat-card h3 { font-size: 1.18rem; }
+    .cat-caption { padding: 13px 6px 16px; }
+  }
 
   /* ---------- shop / products ---------- */
   .shop-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 34px; }
@@ -170,6 +182,10 @@
   .prod-body { padding: 20px 20px 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
   .prod-body .p-cat { font-size: 0.7rem; letter-spacing: 0.06em; color: var(--rose-deep); }
   .prod-body h3 { font-size: 1.18rem; font-weight: 500; }
+  .product-brand { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; align-items: center; line-height: 1.25; margin: 2px 0; }
+  .product-brand img { grid-row: 1 / 3; width: 100%; height: auto; border-radius: 50%; }
+  .product-brand strong { font-size: 0.88rem; font-weight: 500; color: var(--ink); }
+  .product-brand small { font-size: 0.78rem; color: var(--rose-deep); }
   .prod-body .p-desc { font-size: 0.85rem; }
   .p-rating { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--ink-soft); }
   .p-rating .stars { color: var(--rose-deep); letter-spacing: 1px; }
@@ -268,7 +284,10 @@
   .drawer-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
   .d-item { display: flex; gap: 13px; align-items: center; }
   .d-photo { width: 54px; height: 54px; border-radius: var(--r-sm); object-fit: cover; }
-  .d-info { flex: 1; }
+  .d-info { flex: 1; min-width: 0; }
+  .d-info .product-brand { grid-template-columns: 32px minmax(0, 1fr); column-gap: 7px; margin: 6px 0; }
+  .d-info .product-brand strong { font-size: 0.8rem; }
+  .d-info .product-brand small { font-size: 0.74rem; }
   .d-info b { font-size: 0.92rem; display: block; font-weight: 500; }
   .d-info span { font-size: 0.8rem; color: var(--ink-soft); }
   .qty-ctrl { display: flex; align-items: center; gap: 9px; margin-top: 5px; }
@@ -582,24 +601,7 @@
   "use strict";
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  var ICONS = {
-    droplet: '<path d="M12 3c4 5 7 8.5 7 12a7 7 0 1 1-14 0c0-3.5 3-7 7-12z"/>',
-    lips: '<path d="M4 12c2-3 5-4 8-4s6 1 8 4c-2 3-5 4-8 4s-6-1-8-4z"/><path d="M4 12c2 1 5 1.6 8 1.6s6-.6 8-1.6"/>',
-    comb: '<path d="M4 4h16v4H4z"/><path d="M6 8v12M9 8v12M12 8v12M15 8v12M18 8v12"/>',
-    leaf: '<path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16z"/><path d="M6 18C12 14 16 10 19 5"/>',
-    flame: '<path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1-1-2-1-3 2 1 3 3 3 5a5 5 0 0 1-10 0c0-5 3-6 5-11z"/>'
-  };
-  function iconSvg(name, color){
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + (color||'#fff') + '" stroke-width="1.5">' + (ICONS[name]||ICONS.droplet) + '</svg>';
-  }
-
-  var CATEGORIES = [
-    { name: 'Skincare', icon: 'droplet' },
-    { name: 'Makeup', icon: 'lips' },
-    { name: 'Haircare', icon: 'comb' },
-    { name: 'Body Care', icon: 'leaf' },
-    { name: 'Self Care', icon: 'flame' }
-  ];
+  var CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Body Care', 'Self Care'];
 
   var PRODUCTS = [
     { id:'p1', name:'Radiance Renew Serum', category:'Skincare', image:'assets/products/p1.webp', price:1299, rating:4.8, reviews:132, desc:'A lightweight daily serum for a soft, even glow.', bestseller:true },
@@ -620,14 +622,16 @@
 
   // ---------- Category cards ----------
   var catGrid = document.getElementById('categoryGrid');
-  CATEGORIES.forEach(function(c){
-    var el = document.createElement('div');
+  CATEGORIES.forEach(function(name){
+    var cover = PRODUCTS.find(function(p){ return p.category === name; });
+    if (!cover) return;
+    var el = document.createElement('a');
     el.className = 'cat-card';
+    el.href = '#shop';
     el.innerHTML =
-      '<div class="cat-ic">' + iconSvg(c.icon, 'var(--rose-deep)') + '</div>' +
-      '<h3>' + c.name + '</h3>' +
-      '<a class="mini" href="#shop" data-cat="' + c.name + '">Shop Now</a>';
-    el.querySelector('a').addEventListener('click', function(){ setActiveCategory(c.name); });
+      '<img src="' + cover.image + '" width="627" height="627" alt="">' +
+      '<div class="cat-caption"><h3>' + name + '</h3><span class="mini">Shop Now</span></div>';
+    el.addEventListener('click', function(){ setActiveCategory(name); });
     catGrid.appendChild(el);
   });
 
@@ -642,7 +646,13 @@
     return '★★★★★'.slice(0,full) + '☆☆☆☆☆'.slice(0, 5-full);
   }
 
-  // ---------- Product card builder ----------
+  // Shared by shop cards, bestsellers, wishlist and shopping bag.
+  var productBrand =
+    '<div class="product-brand">' +
+      '<img src="assets/hey-beauty.jpg" width="40" height="40" alt="">' +
+      '<strong>HeyBeauty</strong><small>Beauty hai to Sab hai</small>' +
+    '</div>';
+
   function buildCard(p){
     var card = document.createElement('div');
     card.className = 'prod-card';
@@ -658,7 +668,7 @@
       '<img class="prod-visual" src="' + p.image + '" width="627" height="627" alt="' + p.name + '">' +
       '<div class="prod-body">' +
         '<span class="p-cat">' + p.category + '</span>' +
-        '<h3>' + p.name + '</h3>' +
+        '<h3>' + p.name + '</h3>' + productBrand +
         '<p class="p-desc">' + p.desc + '</p>' +
         '<div class="p-rating"><span class="stars">' + starString(p.rating) + '</span><span>' + p.rating + ' (' + p.reviews + ')</span></div>' +
         '<div class="p-row"><span class="p-price">' + money(p.price) + '</span><button class="add-btn">Add to Cart</button></div>' +
@@ -676,7 +686,7 @@
 
   // ---------- Category chips ----------
   var chipRow = document.getElementById('chipRow');
-  var chipAll = ['All'].concat(CATEGORIES.map(function(c){ return c.name; }));
+  var chipAll = ['All'].concat(CATEGORIES);
   var activeCategory = 'All';
   chipAll.forEach(function(name){
     var chip = document.createElement('button');
@@ -765,7 +775,7 @@
       row.className = 'd-item';
       row.innerHTML =
         '<img class="d-photo" src="' + p.image + '" width="54" height="54" alt="">' +
-        '<div class="d-info"><b>' + p.name + '</b><span>' + money(p.price) + '</span><div><a class="d-remove" data-act="move">Move to bag</a> &nbsp;·&nbsp; <a class="d-remove" data-act="remove">Remove</a></div></div>';
+        '<div class="d-info"><b>' + p.name + '</b>' + productBrand + '<span>' + money(p.price) + '</span><div><a class="d-remove" data-act="move">Move to bag</a> &nbsp;·&nbsp; <a class="d-remove" data-act="remove">Remove</a></div></div>';
       row.querySelector('[data-act="remove"]').addEventListener('click', function(){
         wishlist.delete(p.id);
         document.querySelectorAll('.wish-btn[data-id="' + p.id + '"]').forEach(function(b){ b.classList.remove('active'); });
@@ -814,7 +824,7 @@
       row.className = 'd-item';
       row.innerHTML =
         '<img class="d-photo" src="' + item.image + '" width="54" height="54" alt="">' +
-        '<div class="d-info"><b>' + item.name + '</b><span>' + money(item.price) + '</span>' +
+        '<div class="d-info"><b>' + item.name + '</b>' + productBrand + '<span>' + money(item.price) + '</span>' +
         '<div class="qty-ctrl"><button data-act="dec" aria-label="Decrease">−</button><span>' + item.qty + '</span><button data-act="inc" aria-label="Increase">+</button></div></div>';
       row.querySelector('[data-act="dec"]').addEventListener('click', function(){ changeQty(idx,-1); });
       row.querySelector('[data-act="inc"]').addEventListener('click', function(){ changeQty(idx,1); });
